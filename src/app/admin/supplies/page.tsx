@@ -9,7 +9,7 @@ export default function SuppliesPage() {
 
   useEffect(() => {
     const token = localStorage.getItem("token");
-    apiGet("/supplies/low-stock", token || undefined).then(setSupplies);
+    apiGet("/supplies/low-stock", token || undefined).then(data => setSupplies(Array.isArray(data) ? data : []));
   }, []);
 
   return (

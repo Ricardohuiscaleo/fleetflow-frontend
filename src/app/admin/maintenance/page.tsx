@@ -11,7 +11,7 @@ export default function MaintenancePage() {
 
   const load = () => {
     const token = localStorage.getItem("token");
-    apiGet("/maintenance/upcoming", token || undefined).then(setList);
+    apiGet("/maintenance/upcoming", token || undefined).then(data => setList(Array.isArray(data) ? data : []));
   };
 
   useEffect(() => { load(); }, []);
