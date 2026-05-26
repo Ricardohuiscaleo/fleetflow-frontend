@@ -10,7 +10,7 @@ export default function DriverLayout({ children }: { children: React.ReactNode }
 
   useEffect(() => {
     const r = localStorage.getItem("role");
-    if (!r) router.push("/login");
+    if (r !== "driver") router.push("/login");
     setRole(r);
   }, [router]);
 
@@ -21,6 +21,7 @@ export default function DriverLayout({ children }: { children: React.ReactNode }
       <nav className="flex items-center justify-between px-6 py-3 border-b border-zinc-800">
         <Link href="/" className="text-emerald-400 font-bold">FleetFlow</Link>
         <div className="flex gap-4 text-sm">
+          <Link href="/driver" className="text-zinc-400 hover:text-white">GPS</Link>
           <Link href="/driver/checklists" className="text-zinc-400 hover:text-white">Checklists</Link>
           <Link href="/driver/fuel" className="text-zinc-400 hover:text-white">Combustible</Link>
           <Link href="/driver/supplies" className="text-zinc-400 hover:text-white">Insumos</Link>

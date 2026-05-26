@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Check, X } from "lucide-react";
 import { apiPost, apiGet } from "@/lib/api";
 
 export default function ChecklistsPage() {
@@ -39,8 +40,8 @@ export default function ChecklistsPage() {
               }}
               className="px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-sm"
             >
-              <option value="ok">✔</option>
-              <option value="fail">✘</option>
+              <option value="ok"><Check className="w-4 h-4 inline" /> OK</option>
+              <option value="fail"><X className="w-4 h-4 inline" /> FALLA</option>
             </select>
           </div>
         ))}
