@@ -1,0 +1,25 @@
+{
+  "name": "@digitalizatodo/fleetflow-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "^16.1.6",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "@tailwindcss/postcss": "^4.1.6",
+    "tailwindcss": "^4.1.6",
+    "lucide-react": "^0.576.0",
+    "leaflet": "^1.9.4",
+    "react-leaflet": "^5.0.0",
+    "@types/leaflet": "^1.9.17",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "typescript": "^5.0.0"
+  }
+}
