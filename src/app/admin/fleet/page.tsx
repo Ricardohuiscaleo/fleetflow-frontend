@@ -148,7 +148,7 @@ export default function FleetPage() {
           </div>
           <div className="grid grid-cols-2 gap-2 text-sm">
             <div><span className="text-zinc-500">Vel:</span> {selected.speed.toFixed(1)} km/h</div>
-            <div><span className="text-zinc-500">Dir:</span> {selected.heading.toFixed(0)}°</div>
+            <div><span className="text-zinc-500">Dir:</span> {(selected.heading || 0).toFixed(0)}°</div>
             <div className="col-span-2"><span className="text-zinc-500">Pos:</span> {selected.lat.toFixed(5)}, {selected.lng.toFixed(5)}</div>
           </div>
         </div>
