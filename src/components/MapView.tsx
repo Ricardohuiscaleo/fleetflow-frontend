@@ -39,6 +39,7 @@ export default function MapView({
   const routeLayerRef = useRef<any>(null);
   const animMarkerRef = useRef<any>(null);
   const [ready, setReady] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined" || mapInstanceRef.current) return;
@@ -56,15 +57,21 @@ export default function MapView({
         center: initialCenter,
         zoom: 12,
         zoomControl: true,
-        fadeAnimation: false,
-        zoomAnimation: false,
+        attributionControl: false,
       });
 
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      const tiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "&copy; <a href='https://www.openstreetmap.org/copyright'>OSM</a>",
         maxZoom: 18,
+        minZoom: 4,
         detectRetina: false,
+        updateWhenZooming: false,
+        keepBuffer: 4,
+        tileCache: 100,
       }).addTo(map);
+
+      tiles.on("loading", () => setLoading(true));
+      tiles.on("load", () => setLoading(false));
 
       markersLayerRef.current = L.layerGroup().addTo(map);
       routeLayerRef.current = L.layerGroup().addTo(map);
@@ -166,7 +173,12 @@ export default function MapView({
 
   return (
     <div className={`relative ${className}`}>
-      <div ref={mapRef} className="w-full h-full rounded-xl" />
+      <div ref={mapRef} className="w-full h-full rounded-xl" style={{ background: "#2b1f18" }} />
+      {loading && (
+        <div className="absolute top-3 right-3 z-[1000]">
+          <div className="w-2 h-2 rounded-full bg-accent animate-pulse" />
+        </div>
+      )}
       {!ready && (
         <div className="absolute inset-0 flex items-center justify-center bg-base/80 rounded-xl">
           <p className="text-muted text-sm">Cargando mapa...</p>
