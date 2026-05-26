@@ -35,3 +35,8 @@ body {
 input, select {
   outline: none;
 }
+
+.map-ochre img {
+  filter: sepia(0.35) saturate(1.4) hue-rotate(-8deg);
+}
+
