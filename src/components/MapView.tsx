@@ -56,7 +56,7 @@ export default function MapView({
         zoomControl: true,
       });
 
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
         attribution: "&copy; <a href='https://www.openstreetmap.org/copyright'>OSM</a> &copy; <a href='https://carto.com'>CARTO</a>",
         maxZoom: 19,
       }).addTo(map);
@@ -86,13 +86,13 @@ export default function MapView({
         const icon = single
           ? L.divIcon({
               className: "",
-              html: `<div style="background:#10b981;width:14px;height:14px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)"></div>`,
+              html: `<div style="background:#e07a1a;width:14px;height:14px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)"></div>`,
               iconSize: [14, 14],
               iconAnchor: [7, 7],
             })
           : L.divIcon({
               className: "",
-              html: `<div style="background:#3b82f6;width:24px;height:24px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff">${v.plate.slice(0, 3)}</div>`,
+              html: `<div style="background:#7a9a3a;width:24px;height:24px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff">${v.plate.slice(0, 3)}</div>`,
               iconSize: [24, 24],
               iconAnchor: [12, 12],
             });
