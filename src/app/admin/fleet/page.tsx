@@ -8,7 +8,7 @@ export default function FleetPage() {
 
   useEffect(() => {
     const token = localStorage.getItem("token");
-    apiGet("/fleet", token || undefined).then(setVehicles);
+    apiGet("/fleet", token || undefined).then(data => Array.isArray(data) && setVehicles(data));
   }, []);
 
   return (
