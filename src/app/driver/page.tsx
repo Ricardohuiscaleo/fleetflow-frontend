@@ -61,13 +61,13 @@ export default function DriverHome() {
     <div className="space-y-6 max-w-lg mx-auto">
       <h1 className="text-xl font-bold">Panel del Conductor</h1>
 
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5">
-        <label className="text-sm text-zinc-400 mb-2 block">Vehículo asignado</label>
+      <div className="rounded-2xl border border-border bg-card p-5">
+        <label className="text-sm text-muted mb-2 block">Vehículo asignado</label>
         <select
           value={selectedVehicle}
           onChange={(e) => setSelectedVehicle(e.target.value)}
           disabled={active}
-          className="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-100 text-sm appearance-none cursor-pointer"
+          className="w-full px-4 py-3 rounded-xl bg-card border border-border text-text text-sm appearance-none cursor-pointer"
         >
           <option value="">Seleccionar vehículo</option>
           {vehicles.map((v) => (
@@ -76,19 +76,19 @@ export default function DriverHome() {
         </select>
       </div>
 
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         {!active ? (
           <div className="text-center py-6">
-            <MapPin className="w-12 h-12 text-zinc-600 mx-auto mb-3" />
-            <p className="text-zinc-400 text-sm mb-2">Compartir ubicación en vivo</p>
-            <p className="text-zinc-600 text-xs mb-4">El GPS se enviará cada 5s para tracking en tiempo real</p>
+            <MapPin className="w-12 h-12 text-dim mx-auto mb-3" />
+            <p className="text-muted text-sm mb-2">Compartir ubicación en vivo</p>
+            <p className="text-dim text-xs mb-4">El GPS se enviará cada 5s para tracking en tiempo real</p>
             <button
               onClick={() => vid ? setActive(true) : null}
               disabled={!vid}
               className={`px-6 py-3 rounded-xl font-semibold text-sm transition-all active:scale-[0.97] ${
                 vid
-                  ? "bg-emerald-500 text-zinc-950 hover:bg-emerald-400"
-                  : "bg-zinc-800 text-zinc-500 cursor-not-allowed"
+                  ? "bg-accent text-zinc-950 hover:bg-accent-hover"
+                  : "bg-elevated text-dim cursor-not-allowed"
               }`}
             >
               Iniciar GPS {plate && `— ${plate}`}
@@ -98,12 +98,12 @@ export default function DriverHome() {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-2 text-sm">
-                <RefreshCw className="w-4 h-4 text-emerald-400 animate-spin" />
-                <Truck className="w-4 h-4 text-zinc-300" />
+                <RefreshCw className="w-4 h-4 text-olive animate-spin" />
+                <Truck className="w-4 h-4 text-muted" />
                 {plate}
               </span>
               <span className={`text-xs px-2 py-0.5 rounded-full ${
-                gpsStatus === "conectado" ? "bg-emerald-500/10 text-emerald-400" : "bg-amber-500/10 text-amber-400"
+                gpsStatus === "conectado" ? "bg-olive/10 text-olive" : "bg-brass/10 text-brass"
               }`}>
                 {gpsStatus}
               </span>
@@ -111,20 +111,20 @@ export default function DriverHome() {
 
             {lastPos && (
               <div className="grid grid-cols-2 gap-3 text-sm">
-                <div className="rounded-xl bg-zinc-800/50 p-3">
-                  <p className="text-zinc-500 text-xs mb-1">Latitud</p>
+                <div className="rounded-xl bg-elevated p-3">
+                  <p className="text-dim text-xs mb-1">Latitud</p>
                   <p className="font-mono">{lastPos.lat.toFixed(6)}</p>
                 </div>
-                <div className="rounded-xl bg-zinc-800/50 p-3">
-                  <p className="text-zinc-500 text-xs mb-1">Longitud</p>
+                <div className="rounded-xl bg-elevated p-3">
+                  <p className="text-dim text-xs mb-1">Longitud</p>
                   <p className="font-mono">{lastPos.lng.toFixed(6)}</p>
                 </div>
-                <div className="rounded-xl bg-zinc-800/50 p-3">
-                  <p className="text-zinc-500 text-xs mb-1">Velocidad</p>
-                  <p className="font-mono text-emerald-400">{lastPos.speed.toFixed(1)} km/h</p>
+                <div className="rounded-xl bg-elevated p-3">
+                  <p className="text-dim text-xs mb-1">Velocidad</p>
+                  <p className="font-mono text-olive">{lastPos.speed.toFixed(1)} km/h</p>
                 </div>
-                <div className="rounded-xl bg-zinc-800/50 p-3">
-                  <p className="text-zinc-500 text-xs mb-1">Dirección</p>
+                <div className="rounded-xl bg-elevated p-3">
+                  <p className="text-dim text-xs mb-1">Dirección</p>
                   <Navigation className="w-4 h-4 inline" /> {lastPos.heading.toFixed(0)}°
                 </div>
               </div>
@@ -132,7 +132,7 @@ export default function DriverHome() {
 
             <button
               onClick={() => setActive(false)}
-              className="w-full py-2 rounded-xl border border-zinc-700 text-zinc-400 text-sm hover:bg-zinc-800 transition-all"
+              className="w-full py-2 rounded-xl border border-border text-muted text-sm hover:bg-elevated transition-all"
             >
               Detener GPS
             </button>

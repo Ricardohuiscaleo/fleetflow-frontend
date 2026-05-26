@@ -29,7 +29,7 @@ export default function ChecklistsPage() {
                 next[i].name = e.target.value;
                 setItems(next);
               }}
-              className="flex-1 px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-sm"
+              className="flex-1 px-3 py-2 rounded-lg bg-card border border-border text-sm"
             />
             <select
               value={item.pass ? "ok" : "fail"}
@@ -38,15 +38,15 @@ export default function ChecklistsPage() {
                 next[i].pass = e.target.value === "ok";
                 setItems(next);
               }}
-              className="px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-sm"
+              className="px-3 py-2 rounded-lg bg-card border border-border text-sm"
             >
               <option value="ok"><Check className="w-4 h-4 inline" /> OK</option>
               <option value="fail"><X className="w-4 h-4 inline" /> FALLA</option>
             </select>
           </div>
         ))}
-        <button type="button" onClick={addItem} className="text-sm text-emerald-400">+ Agregar ítem</button>
-        <button type="submit" className="block w-full py-3 rounded-xl bg-emerald-500 text-zinc-950 font-semibold">
+        <button type="button" onClick={addItem} className="text-sm text-accent">+ Agregar ítem</button>
+        <button type="submit" className="block w-full py-3 rounded-xl bg-accent text-zinc-950 font-semibold">
           Guardar checklist
         </button>
       </form>

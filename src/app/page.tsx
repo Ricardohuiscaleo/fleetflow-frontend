@@ -12,34 +12,34 @@ const features = [
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-zinc-950">
-      <header className="flex items-center justify-between px-6 py-4 border-b border-zinc-800">
+    <div className="min-h-screen bg-base">
+      <header className="flex items-center justify-between px-6 py-4 border-b border-border">
         <div className="flex items-center gap-2">
-          <Truck className="w-6 h-6 text-emerald-400" />
-          <span className="text-xl font-bold text-emerald-400">FleetFlow</span>
+          <Truck className="w-6 h-6 text-accent" />
+          <span className="text-xl font-bold text-accent">FleetFlow</span>
         </div>
         <div className="flex gap-3">
-          <Link href="/login" className="px-4 py-2 rounded-lg text-zinc-300 hover:text-white transition-colors text-sm">
+          <Link href="/login" className="px-4 py-2 rounded-lg text-muted hover:text-text transition-colors text-sm">
             Iniciar sesión
           </Link>
-          <Link href="/register" className="px-4 py-2 rounded-lg bg-emerald-500 text-zinc-950 font-semibold text-sm hover:bg-emerald-400 transition-all active:scale-[0.97]">
+          <Link href="/register" className="px-4 py-2 rounded-lg bg-accent text-zinc-950 font-semibold text-sm hover:bg-accent-hover transition-all active:scale-[0.97]">
             Registrarse
           </Link>
         </div>
       </header>
 
       <section className="flex flex-col items-center justify-center px-6 pt-24 pb-16 text-center">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 text-emerald-400 text-xs mb-6">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-accent/20 bg-accent/10 text-accent text-xs mb-6">
           <Truck className="w-3.5 h-3.5" />
           Plataforma de logística inteligente
         </span>
         <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-4">
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-emerald-200">
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-accent-hover">
             Controla tu flota
           </span>
           <br />en tiempo real
         </h1>
-        <p className="text-zinc-400 max-w-lg mb-10 text-lg">
+        <p className="text-muted max-w-lg mb-10 text-lg">
           Tracking GPS, checklists con fotos, control de combustible y mantenimiento programado.
         </p>
 
@@ -47,11 +47,11 @@ export default function Home() {
           <input
             id="tracking-input"
             placeholder="Ingresa tu código de seguimiento"
-            className="flex-1 px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-100 placeholder-zinc-500 text-sm"
+            className="flex-1 px-4 py-3 rounded-xl bg-card border border-border text-text placeholder-text-dim text-sm"
           />
           <Link
             href="/track/demo"
-            className="px-6 py-3 rounded-xl bg-emerald-500 text-zinc-950 font-semibold text-sm hover:bg-emerald-400 transition-all active:scale-[0.97]"
+            className="px-6 py-3 rounded-xl bg-accent text-zinc-950 font-semibold text-sm hover:bg-accent-hover transition-all active:scale-[0.97]"
           >
             Rastrear
           </Link>
@@ -62,12 +62,12 @@ export default function Home() {
         {features.map((f) => {
           const Icon = f.icon;
           return (
-            <div key={f.title} className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6">
-              <div className="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center mb-3">
-                <Icon className="w-5 h-5 text-emerald-400" />
+            <div key={f.title} className="rounded-2xl border border-border bg-card p-6">
+              <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center mb-3">
+                <Icon className="w-5 h-5 text-accent" />
               </div>
               <h3 className="font-semibold mb-2">{f.title}</h3>
-              <p className="text-sm text-zinc-400">{f.desc}</p>
+              <p className="text-sm text-muted">{f.desc}</p>
             </div>
           );
         })}
@@ -75,13 +75,13 @@ export default function Home() {
 
       <section className="text-center px-6 py-16">
         <h2 className="text-2xl font-bold mb-3">¿Eres empresa de logística?</h2>
-        <p className="text-zinc-400 mb-6">Gestión completa para flotas desde 1 hasta 500+ camiones</p>
-        <Link href="/register" className="inline-flex px-8 py-3 rounded-xl bg-emerald-500 text-zinc-950 font-semibold hover:bg-emerald-400 transition-all active:scale-[0.97]">
+        <p className="text-muted mb-6">Gestión completa para flotas desde 1 hasta 500+ camiones</p>
+        <Link href="/register" className="inline-flex px-8 py-3 rounded-xl bg-accent text-zinc-950 font-semibold hover:bg-accent-hover transition-all active:scale-[0.97]">
           Crear cuenta gratuita
         </Link>
       </section>
 
-      <footer className="text-center px-6 py-8 border-t border-zinc-800 text-sm text-zinc-500">
+      <footer className="text-center px-6 py-8 border-t border-border text-sm text-dim">
         FleetFlow — parte del ecosistema Digitalizatodo
       </footer>
     </div>

@@ -1,8 +1,25 @@
 @import "tailwindcss";
 
+@theme {
+  --color-base: #1a1410;
+  --color-card: #221c18;
+  --color-elevated: #2d2620;
+  --color-border: #3d342c;
+  --color-text: #f5f0eb;
+  --color-muted: #a09890;
+  --color-dim: #7a7268;
+  --color-accent: #d4872f;
+  --color-accent-hover: #e8983f;
+  --color-olive: #6a8d3a;
+  --color-olive-hover: #7a9d4a;
+  --color-brass: #b8860b;
+  --color-rust: #b22222;
+  --color-sky: #0ea5e9;
+}
+
 :root {
-  --background: #09090b;
-  --foreground: #f4f4f5;
+  --background: #1a1410;
+  --foreground: #f5f0eb;
 }
 
 * {
@@ -18,4 +35,3 @@ body {
 input, select {
   outline: none;
 }
-

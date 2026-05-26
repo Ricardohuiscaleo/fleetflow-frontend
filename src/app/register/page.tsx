@@ -20,9 +20,9 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-950 flex items-center justify-center px-6">
+    <div className="min-h-screen bg-base flex items-center justify-center px-6">
       <div className="w-full max-w-sm">
-        <Link href="/" className="text-emerald-400 font-bold text-xl block mb-8 text-center">
+        <Link href="/" className="text-accent font-bold text-xl block mb-8 text-center">
           FleetFlow
         </Link>
         <h1 className="text-2xl font-bold mb-6 text-center">Crear cuenta</h1>
@@ -34,20 +34,20 @@ export default function RegisterPage() {
               placeholder={field === "slug" ? "Subdominio (tumiempresa)" : field.charAt(0).toUpperCase() + field.slice(1)}
               value={form[field]}
               onChange={(e) => setForm({ ...form, [field]: e.target.value })}
-              className="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-100 placeholder-zinc-500"
+              className="w-full px-4 py-3 rounded-xl bg-card border border-border text-text placeholder-text-dim"
               required
             />
           ))}
           <button
             type="submit"
-            className="w-full py-3 rounded-xl bg-emerald-500 text-zinc-950 font-semibold hover:bg-emerald-400 transition-all active:scale-[0.97]"
+            className="w-full py-3 rounded-xl bg-accent text-zinc-950 font-semibold hover:bg-accent-hover transition-all active:scale-[0.97]"
           >
             Crear cuenta
           </button>
         </form>
-        <p className="text-sm text-zinc-500 text-center mt-6">
+        <p className="text-sm text-dim text-center mt-6">
           ¿Ya tienes cuenta?{" "}
-          <Link href="/login" className="text-emerald-400 hover:underline">
+          <Link href="/login" className="text-accent hover:underline">
             Iniciar sesión
           </Link>
         </p>

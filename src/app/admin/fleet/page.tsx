@@ -97,15 +97,15 @@ export default function FleetPage() {
           <Truck className="w-5 h-5" />
           Flota en Vivo
         </h1>
-        <div className="flex gap-4 text-sm text-zinc-400">
-          <span>Total: <strong className="text-white">{vehicles.length}</strong></span>
-          <span>Activos: <strong className="text-emerald-400">{totalActive}</strong></span>
-          <span>En movimiento: <strong className="text-blue-400">{vehicles.filter(v => v.speed > 0).length}</strong></span>
+        <div className="flex gap-4 text-sm text-muted">
+          <span>Total: <strong className="text-text">{vehicles.length}</strong></span>
+          <span>Activos: <strong className="text-olive">{totalActive}</strong></span>
+          <span>En movimiento: <strong className="text-sky">{vehicles.filter(v => v.speed > 0).length}</strong></span>
         </div>
       </div>
 
       <div className="flex-1 flex gap-4">
-        <div className="flex-[3] relative rounded-2xl overflow-hidden border border-zinc-800">
+        <div className="flex-[3] relative rounded-2xl overflow-hidden border border-border">
           <MapView
             className="w-full h-full"
             vehicles={markers}
@@ -123,13 +123,13 @@ export default function FleetPage() {
                 onClick={() => setSelected(v)}
                 className={`w-full text-left rounded-xl border p-3 transition-all ${
                   selected?.id === v.id
-                    ? "border-emerald-500 bg-emerald-500/10"
-                    : "border-zinc-800 bg-zinc-900/50 hover:border-zinc-700"
+                    ? "border-accent bg-accent/10"
+                    : "border-border bg-card hover:border-zinc-700"
                 }`}
               >
                 <p className="font-semibold text-sm">{v.plate}</p>
-                <p className="text-xs text-zinc-400">{v.brand} {v.model}</p>
-                <p className={`text-xs mt-1 ${v.speed > 0 ? "text-emerald-400" : "text-zinc-500"}`}>
+                <p className="text-xs text-muted">{v.brand} {v.model}</p>
+                <p className={`text-xs mt-1 ${v.speed > 0 ? "text-olive" : "text-dim"}`}>
                   {v.speed.toFixed(1)} km/h
                 </p>
               </button>
@@ -138,18 +138,18 @@ export default function FleetPage() {
       </div>
 
       {selected && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-2xl border border-zinc-700 bg-zinc-900 p-5 shadow-2xl w-80 z-[9999]">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-2xl border border-border bg-card p-5 shadow-2xl w-80 z-[9999]">
           <div className="flex justify-between items-start mb-2">
             <div>
               <p className="font-bold text-lg">{selected.plate}</p>
-              <p className="text-sm text-zinc-400">{selected.brand} {selected.model}</p>
+              <p className="text-sm text-muted">{selected.brand} {selected.model}</p>
             </div>
-            <button onClick={() => setSelected(null)} className="text-zinc-500 hover:text-white text-lg leading-none">&times;</button>
+            <button onClick={() => setSelected(null)} className="text-dim hover:text-text text-lg leading-none">&times;</button>
           </div>
           <div className="grid grid-cols-2 gap-2 text-sm">
-            <div><span className="text-zinc-500">Vel:</span> {selected.speed.toFixed(1)} km/h</div>
-            <div><span className="text-zinc-500">Dir:</span> {(selected.heading || 0).toFixed(0)}°</div>
-            <div className="col-span-2"><span className="text-zinc-500">Pos:</span> {selected.lat.toFixed(5)}, {selected.lng.toFixed(5)}</div>
+            <div><span className="text-dim">Vel:</span> {selected.speed.toFixed(1)} km/h</div>
+            <div><span className="text-dim">Dir:</span> {(selected.heading || 0).toFixed(0)}°</div>
+            <div className="col-span-2"><span className="text-dim">Pos:</span> {selected.lat.toFixed(5)}, {selected.lng.toFixed(5)}</div>
           </div>
         </div>
       )}

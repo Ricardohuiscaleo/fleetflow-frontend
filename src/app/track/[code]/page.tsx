@@ -36,31 +36,31 @@ export default function TrackPage() {
     : null;
 
   return (
-    <div className="min-h-screen bg-zinc-950 flex flex-col">
-      <div className="flex items-center gap-2 px-6 py-4 border-b border-zinc-800">
-        <Truck className="w-5 h-5 text-emerald-400" />
+    <div className="min-h-screen bg-base flex flex-col">
+      <div className="flex items-center gap-2 px-6 py-4 border-b border-border">
+        <Truck className="w-5 h-5 text-accent" />
         <h1 className="text-lg font-bold">Tracking #{code}</h1>
       </div>
 
       {!vehicle ? (
         <div className="flex-1 flex items-center justify-center">
-          <p className="text-zinc-500">Cargando...</p>
+          <p className="text-dim">Cargando...</p>
         </div>
       ) : (
         <>
-          <div className="flex-1 relative m-4 rounded-2xl overflow-hidden border border-zinc-800">
+          <div className="flex-1 relative m-4 rounded-2xl overflow-hidden border border-border">
             {marker && <MapView className="w-full h-full" singleVehicle={marker} />}
           </div>
 
-          <div className="px-6 py-4 border-t border-zinc-800">
+          <div className="px-6 py-4 border-t border-border">
             <div className="flex items-center justify-between max-w-lg mx-auto">
               <div>
                 <p className="font-semibold text-lg">{vehicle.plate}</p>
-                <p className="text-sm text-zinc-400">{vehicle.brand} {vehicle.model}</p>
+                <p className="text-sm text-muted">{vehicle.brand} {vehicle.model}</p>
               </div>
               <div className="text-right">
-                <p className="text-sm text-zinc-400">Velocidad</p>
-                <p className={`text-xl font-mono ${vehicle.speed > 0 ? "text-emerald-400" : "text-zinc-500"}`}>
+                <p className="text-sm text-muted">Velocidad</p>
+                <p className={`text-xl font-mono ${vehicle.speed > 0 ? "text-olive" : "text-dim"}`}>
                   {vehicle.speed?.toFixed(1)} km/h
                 </p>
               </div>
