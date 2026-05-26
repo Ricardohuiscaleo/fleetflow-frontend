@@ -36,7 +36,5 @@ input, select {
   outline: none;
 }
 
-.map-ochre {
-  filter: sepia(0.25) saturate(1.1) brightness(0.7) contrast(1.15);
-}
+
 

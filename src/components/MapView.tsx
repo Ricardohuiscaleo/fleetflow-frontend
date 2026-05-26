@@ -56,12 +56,14 @@ export default function MapView({
         center: initialCenter,
         zoom: 12,
         zoomControl: true,
+        fadeAnimation: false,
+        zoomAnimation: false,
       });
 
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "&copy; <a href='https://www.openstreetmap.org/copyright'>OSM</a>",
-        className: "map-ochre",
-        maxZoom: 19,
+        maxZoom: 18,
+        detectRetina: false,
       }).addTo(map);
 
       markersLayerRef.current = L.layerGroup().addTo(map);
