@@ -1,18 +1,21 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Truck } from "lucide-react";
+import { Truck, Link2, MessageCircle, ShieldCheck } from "lucide-react";
 
 const CARDS = [
   {
+    icon: Link2,
     title: "Tracking Code Público",
     desc: "Genera enlaces de seguimiento únicos para cada orden. Tus clientes podrán visualizar el avance de su entrega en un mapa interactivo desde el navegador de su celular, sin necesidad de registrarse ni descargar aplicaciones.",
   },
   {
+    icon: MessageCircle,
     title: "Notificaciones Proactivas",
     desc: "Mantén a tus clientes siempre informados. Configura actualizaciones automáticas por SMS, WhatsApp o Correo Electrónico cuando el paquete sale de bodega, está próximo a llegar o ha sido entregado.",
   },
   {
+    icon: ShieldCheck,
     title: "Prueba de Entrega Digital (POD)",
     desc: "Cierra el ciclo de logística con total seguridad. Tus conductores pueden recopilar firmas digitales en pantalla, fotografías del paquete entregado y guardar las coordenadas GPS exactas como respaldo del servicio.",
   },
@@ -144,18 +147,17 @@ export default function TrackingShowcase() {
           </div>
         </div>
 
-        <div ref={cardsRef} className="lg:col-span-7 space-y-12 py-12">
-          <div className="gsap-card-showcase mb-16">
-            <h2 className="text-3xl lg:text-5xl font-bold leading-tight mb-8 text-gray-900">
-              Elimina la ansiedad <br />
-              <span className="text-zinc-500 text-2xl lg:text-4xl">
-                de tus clientes finales.
-              </span>
+        <div ref={cardsRef} className="lg:col-span-7 space-y-16 py-12">
+          <div className="gsap-card-showcase">
+            <h2 className="text-4xl lg:text-6xl font-bold leading-[1.1] tracking-tight text-gray-900 mb-4">
+              Elimina la ansiedad
             </h2>
+            <p className="text-zinc-500 text-2xl lg:text-3xl font-light leading-snug mb-12">
+              de tus clientes finales.
+            </p>
 
-            <div className="rounded-2xl border border-black/5 bg-white p-8 relative shadow-sm hover:shadow-md transition-shadow">
-              <div className="absolute top-0 left-0 w-1.5 h-full bg-[#a37f2d] rounded-l" />
-              <p className="text-zinc-600 text-lg leading-relaxed mb-6 font-medium">
+            <div className="relative pl-8 border-l-2 border-[#a37f2d]/30">
+              <p className="text-zinc-600 text-lg leading-relaxed font-medium italic">
                 &ldquo;Antes, nuestro equipo pasaba horas respondiendo correos y llamadas de
                 clientes preguntando por su envío. Hoy, FleetFlow genera un enlace de
                 seguimiento automático. El cliente sabe exactamente dónde está su carga en
@@ -164,24 +166,31 @@ export default function TrackingShowcase() {
             </div>
           </div>
 
-          {CARDS.map((card, i) => (
-            <div
-              key={card.title}
-              className="gsap-card-showcase rounded-2xl border border-black/5 bg-white p-8 shadow-sm hover:shadow-md transition-all hover:border-[#a37f2d]/30 hover:-translate-y-1"
-            >
-              <div className="w-12 h-12 rounded-xl bg-[#a37f2d]/10 flex items-center justify-center mb-6 border border-[#a37f2d]/20">
-                <Truck className="w-6 h-6 text-[#a37f2d]" />
+          {CARDS.map((card, i) => {
+            const Icon = card.icon;
+            return (
+              <div
+                key={card.title}
+                className="gsap-card-showcase rounded-2xl border border-black/5 bg-white p-8 shadow-sm hover:shadow-lg transition-all duration-300 hover:border-[#a37f2d]/30 hover:-translate-y-1"
+              >
+                <div className="flex items-start gap-5">
+                  <div className="w-12 h-12 rounded-xl bg-[#a37f2d]/10 flex items-center justify-center shrink-0 border border-[#a37f2d]/20">
+                    <Icon className="w-5 h-5 text-[#a37f2d]" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-xl font-bold text-gray-900 mb-2">{card.title}</h3>
+                    <p className="text-zinc-600 text-base leading-relaxed">{card.desc}</p>
+                    {i === CARDS.length - 1 && (
+                      <button className="mt-6 px-6 py-3 rounded-xl bg-[#a37f2d] text-white font-semibold text-sm hover:bg-[#8c6a21] transition-all active:scale-[0.97] shadow-lg shadow-[#a37f2d]/20 inline-flex items-center gap-2">
+                        <span>Ver Demo de Tracking</span>
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
-              <h3 className="text-xl font-bold mb-2 text-gray-900">{card.title}</h3>
-              <p className="text-zinc-600 text-sm leading-relaxed">{card.desc}</p>
-              {i === CARDS.length - 1 && (
-                <button className="mt-6 w-full px-6 py-3 rounded-xl bg-[#a37f2d] text-white font-semibold text-sm hover:bg-[#8c6a21] transition-all active:scale-[0.97] shadow-lg shadow-[#a37f2d]/20 flex items-center justify-center gap-2">
-                  <span>Ver Demo de Tracking</span>
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
-                </button>
-              )}
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>
