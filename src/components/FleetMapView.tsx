@@ -14,7 +14,7 @@ interface VehicleMarker {
 interface FleetMapViewProps {
   vehicles: VehicleMarker[];
   onVehicleClick?: (v: VehicleMarker) => void;
-  onMapReady?: (map: google.maps.Map) => void;
+  onMapReady?: (map: any) => void;
   initialCenter?: [number, number];
 }
 
@@ -22,14 +22,14 @@ const GOOGLE_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "";
 
 function loadGoogleMaps(): Promise<void> {
   return new Promise((resolve, reject) => {
-    if (typeof google !== "undefined" && google.maps) {
+    if ((window as any).google?.maps) {
       resolve();
       return;
     }
     const existing = document.querySelector('script[src*="maps.googleapis.com/maps/api/js"]');
     if (existing) {
       const check = setInterval(() => {
-        if (typeof google !== "undefined" && google.maps) {
+        if ((window as any).google?.maps) {
           clearInterval(check);
           resolve();
         }
@@ -38,7 +38,7 @@ function loadGoogleMaps(): Promise<void> {
       return;
     }
     const s = document.createElement("script");
-    s.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_KEY}&libraries=marker`;
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_KEY}`;
     s.async = true;
     s.onload = () => resolve();
     s.onerror = () => reject(new Error("Google Maps script load failed"));
@@ -53,25 +53,30 @@ export default function FleetMapView({
   initialCenter = [-33.456, -70.65],
 }: FleetMapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<google.maps.Map | null>(null);
-  const markersRef = useRef<google.maps.marker.AdvancedMarkerElement[]>([]);
+  const mapRef = useRef<any>(null);
+  const markersRef = useRef<any[]>([]);
   const [ready, setReady] = useState(false);
 
   const createMarker = useCallback(
-    (v: VehicleMarker, map: google.maps.Map) => {
-      const { AdvancedMarkerElement, PinElement } = (google.maps as any).marker;
-      const pin = new PinElement({
-        background: "#a37f2d",
-        borderColor: "#ffffff",
-        glyph: v.plate.slice(0, 3),
-        glyphColor: "#ffffff",
-        scale: 1.2,
-      });
-      const marker = new AdvancedMarkerElement({
+    (v: VehicleMarker, map: any) => {
+      const marker = new google.maps.Marker({
         position: { lat: v.lat, lng: v.lng },
         map,
-        content: pin.element,
         title: `${v.plate} - ${v.speed.toFixed(1)} km/h`,
+        label: {
+          text: v.plate.slice(0, 3),
+          color: "#ffffff",
+          fontSize: "11px",
+          fontWeight: "700",
+        },
+        icon: {
+          path: google.maps.SymbolPath.CIRCLE,
+          scale: 12,
+          fillColor: "#a37f2d",
+          fillOpacity: 1,
+          strokeColor: "#ffffff",
+          strokeWeight: 3,
+        },
       });
       if (onVehicleClick) {
         marker.addListener("click", () => onVehicleClick(v));
@@ -91,7 +96,6 @@ export default function FleetMapView({
         const map = new google.maps.Map(containerRef.current, {
           center: { lat: initialCenter[0], lng: initialCenter[1] },
           zoom: 12,
-          mapId: "fleetflow_map",
           disableDefaultUI: false,
           zoomControl: true,
           mapTypeControl: false,
@@ -111,9 +115,8 @@ export default function FleetMapView({
     if (!ready || !mapRef.current) return;
     const map = mapRef.current;
 
-    // clear old markers
     for (const m of markersRef.current) {
-      m.map = null;
+      m.setMap(null);
     }
     markersRef.current = [];
 
@@ -136,7 +139,8 @@ export default function FleetMapView({
   }, [ready, vehicles, createMarker]);
 
   return (
-    <div ref={containerRef} className="relative w-full h-full" style={{ background: "#f0f0f0" }}>
+    <div className="relative w-full h-full">
+      <div ref={containerRef} className="w-full h-full" style={{ background: "#f0f0f0" }} />
       {!ready && (
         <div className="absolute inset-0 flex items-center justify-center bg-white/80 z-10">
           <p className="text-gray-500 text-sm">Cargando mapa...</p>
