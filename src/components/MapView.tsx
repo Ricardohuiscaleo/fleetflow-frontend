@@ -78,59 +78,92 @@ export default function MapView({
   useEffect(() => {
     if (typeof window === "undefined" || mapInstanceRef.current) return;
 
-    if (GOOGLE_KEY && !(window as any).google?.maps) {
-      const s = document.createElement("script");
-      s.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_KEY}`;
-      s.async = true;
-      document.head.appendChild(s);
+    let cancelled = false;
+
+    async function loadGoogleMaps(timeout = 6000): Promise<void> {
+      if ((window as any).google?.maps) return;
+      const existing = document.querySelector(
+        'script[src*="maps.googleapis.com/maps/api/js"]'
+      );
+      if (existing) {
+        await Promise.race([
+          new Promise<void>((resolve) => {
+            const check = setInterval(() => {
+              if ((window as any).google?.maps) {
+                clearInterval(check);
+                resolve();
+              }
+            }, 100);
+          }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), timeout)),
+        ]);
+        return;
+      }
+      await Promise.race([
+        new Promise<void>((resolve, reject) => {
+          const s = document.createElement("script");
+          s.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_KEY}`;
+          s.async = true;
+          s.onload = () => resolve();
+          s.onerror = () => reject(new Error("Google Maps script failed"));
+          document.head.appendChild(s);
+        }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), timeout)),
+      ]);
     }
 
-    let cancelled = false;
-    let preloadTimer: ReturnType<typeof setTimeout> = setTimeout(() => {}, 0);
-
     async function init() {
-      const L = await import("leaflet");
-      await import("leaflet/dist/leaflet.css");
+      try {
+        const L = await import("leaflet");
+        await import("leaflet/dist/leaflet.css");
 
-      if (cancelled || !mapRef.current) return;
+        if (cancelled || !mapRef.current) return;
 
-      delete (L.Icon.Default.prototype as any)._getIconUrl;
+        delete (L.Icon.Default.prototype as any)._getIconUrl;
 
-      const map = L.map(mapRef.current, {
-        center: initialCenter,
-        zoom: 12,
-        zoomControl: true,
-        attributionControl: false,
-      });
+        const map = L.map(mapRef.current, {
+          center: initialCenter,
+          zoom: 12,
+          zoomControl: true,
+          attributionControl: false,
+        });
 
-      setTimeout(() => {
-        const hasGoogle = !!(window as any)?.google?.maps;
-        if (GOOGLE_KEY && hasGoogle) {
+        let useGoogleMaps = false;
+        if (GOOGLE_KEY) {
           try {
-            const gm = require("leaflet.gridlayer.googlemutant") as any;
-            const mutant = new gm.googleMutant({ type: "roadmap", maxZoom: 20 });
+            await loadGoogleMaps();
+            const GoogleMutant = (await import("leaflet.gridlayer.googlemutant")).default;
+            const mutant = new GoogleMutant({ type: "roadmap", maxZoom: 20 });
             map.addLayer(mutant);
-            return;
-          } catch {}
+            useGoogleMaps = true;
+          } catch {
+            // fallback to CartoDB
+          }
         }
-        L.tileLayer(TILE_URL, {
-          attribution: "&copy; OSM",
-          maxZoom: 18,
-          minZoom: 4,
-          detectRetina: false,
-          updateWhenZooming: false,
-          keepBuffer: 4,
-        }).addTo(map);
-      }, 300);
 
-      markersLayerRef.current = L.layerGroup().addTo(map);
-      routeLayerRef.current = L.layerGroup().addTo(map);
-      mapInstanceRef.current = map;
-      setReady(true);
+        if (!useGoogleMaps) {
+          L.tileLayer(TILE_URL, {
+            attribution: "&copy; OSM",
+            maxZoom: 18,
+            minZoom: 4,
+            detectRetina: false,
+            updateWhenZooming: false,
+            keepBuffer: 4,
+          }).addTo(map);
+        }
+
+        markersLayerRef.current = L.layerGroup().addTo(map);
+        routeLayerRef.current = L.layerGroup().addTo(map);
+        mapInstanceRef.current = map;
+        setReady(true);
+      } catch (e) {
+        // init failed, show fallback
+        setReady(true);
+      }
     }
 
     init();
-    return () => { cancelled = true; clearTimeout(preloadTimer); };
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {

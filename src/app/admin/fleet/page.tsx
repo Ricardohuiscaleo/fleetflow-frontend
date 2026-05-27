@@ -59,9 +59,10 @@ export default function FleetPage() {
     let deviceMap: Record<number, string> = {};
 
     // also fetch devices to get name mapping
+    const API = process.env.NEXT_PUBLIC_API_URL || "/api";
     const loadDevices = async () => {
       try {
-        const raw = await fetch("/api/traccar/devices", {
+        const raw = await fetch(`${API}/traccar/devices`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         const devices: TraccarDevice[] = await safeJson(raw);
@@ -76,7 +77,7 @@ export default function FleetPage() {
     const poll = async () => {
       if (!active) return;
       try {
-        const raw = await fetch("/api/traccar/positions", {
+        const raw = await fetch(`${API}/traccar/positions`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         const positions: TraccarPos[] = await safeJson(raw);
