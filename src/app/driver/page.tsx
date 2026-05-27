@@ -28,7 +28,7 @@ export default function DriverHome() {
   const vid = selectedVehicle ? parseInt(selectedVehicle) : 0;
   const plate = vehicles.find(v => v.id === vid)?.plate || "";
   const API = process.env.NEXT_PUBLIC_API_URL || "/api";
-  const WS_BASE = API.replace(/^http/, "ws");
+  const WS_URL = process.env.NEXT_PUBLIC_WS_URL || API.replace(/^http/, "ws");
 
   useEffect(() => {
     if (!vid || !active) return;
@@ -40,7 +40,7 @@ export default function DriverHome() {
     let watchId: number | null = null;
 
     function connect() {
-      ws = new WebSocket(`${WS_BASE}/ws/gps?token=${token}`);
+      ws = new WebSocket(`${WS_URL}/ws/gps?token=${token}`);
       ws.onopen = () => {
         setStatus("conectado");
         watchId = navigator.geolocation.watchPosition(

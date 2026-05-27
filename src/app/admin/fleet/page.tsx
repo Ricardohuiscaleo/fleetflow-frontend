@@ -30,7 +30,7 @@ export default function FleetPage() {
     if (!token) return;
 
     const API = process.env.NEXT_PUBLIC_API_URL || "/api";
-    const WS_BASE = API.replace(/^http/, "ws");
+    const WS_URL = process.env.NEXT_PUBLIC_WS_URL || API.replace(/^http/, "ws");
 
     // Initial HTTP fetch for vehicle metadata
     fetch(`${API}/fleet`, { headers: { Authorization: `Bearer ${token}` } })
@@ -43,7 +43,7 @@ export default function FleetPage() {
     let reconnectTimer: ReturnType<typeof setTimeout>;
 
     function connect() {
-      ws = new WebSocket(`${WS_BASE}/ws/live?token=${token}`);
+      ws = new WebSocket(`${WS_URL}/ws/live?token=${token}`);
       ws.onmessage = (e) => {
         try {
           const pos = JSON.parse(e.data);
