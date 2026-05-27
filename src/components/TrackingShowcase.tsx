@@ -26,13 +26,17 @@ export default function TrackingShowcase() {
   const imgRef = useRef<HTMLImageElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
   const windowRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const statusRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
     const img = imgRef.current;
     const cards = cardsRef.current;
     const win = windowRef.current;
-    if (!section || !img || !cards || !win) return;
+    const progress = progressRef.current;
+    const status = statusRef.current;
+    if (!section || !img || !cards || !win || !progress || !status) return;
 
     let abort = false;
 
@@ -70,6 +74,37 @@ export default function TrackingShowcase() {
         opacity: 0,
         duration: 1,
         ease: "power3.out",
+      });
+
+      gsap.fromTo(
+        progress,
+        { width: "0%" },
+        {
+          width: "100%",
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 25%",
+            end: "bottom top",
+            scrub: 0.5,
+          },
+        },
+      );
+
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top 25%",
+        end: "bottom top",
+        scrub: 0.5,
+        onUpdate: (self) => {
+          if (self.progress >= 0.99) {
+            status.textContent = "ENTREGADO";
+            status.className = "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-[10px] font-bold px-2 py-1 rounded";
+          } else {
+            status.textContent = "EN CAMINO";
+            status.className = "bg-[#a37f2d]/10 text-[#a37f2d] border border-[#a37f2d]/20 text-[10px] font-bold px-2 py-1 rounded";
+          }
+        },
       });
 
       if (!cards) return;
@@ -131,10 +166,10 @@ export default function TrackingShowcase() {
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[#a37f2d]"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                     <h3 className="text-sm font-bold text-gray-900">Orden #FF-8924</h3>
                   </div>
-                  <span className="bg-[#a37f2d]/10 text-[#a37f2d] border border-[#a37f2d]/20 text-[10px] font-bold px-2 py-1 rounded">EN CAMINO</span>
+                  <span ref={statusRef} className="bg-[#a37f2d]/10 text-[#a37f2d] border border-[#a37f2d]/20 text-[10px] font-bold px-2 py-1 rounded">EN CAMINO</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-1.5 mb-2 overflow-hidden">
-                  <div className="bg-[#a37f2d] h-1.5 rounded-full w-3/4 relative">
+                  <div ref={progressRef} className="bg-[#a37f2d] h-1.5 rounded-full w-0 relative">
                     <div className="absolute inset-0 bg-white/30 animate-pulse" />
                   </div>
                 </div>
