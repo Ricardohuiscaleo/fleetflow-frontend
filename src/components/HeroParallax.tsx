@@ -5,20 +5,14 @@ import { useEffect, useRef } from "react";
 export default function HeroParallax() {
   const sectionRef = useRef<HTMLElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
-  const overlayRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
     const bg = bgRef.current;
-    const overlay = overlayRef.current;
     const text = textRef.current;
-    if (!section || !bg || !overlay || !text) return;
+    if (!section || !bg || !text) return;
 
-    let gsap: typeof import("gsap") | null = null;
-    let ScrollTrigger: any = null;
-
-    let ctx: gsap.Context | null = null;
     let abort = false;
 
     async function init() {
@@ -30,99 +24,74 @@ export default function HeroParallax() {
       gsap.registerPlugin(ScrollTrigger);
       if (abort) return;
 
-      ctx = gsap.context(() => {
-        gsap.fromTo(
-          overlay,
-          { opacity: 1 },
-          { opacity: 0.25, duration: 1.5, ease: "power2.out" },
-        );
-
-        gsap.fromTo(
-          text,
-          { y: 60, opacity: 0 },
-          { y: 0, opacity: 1, duration: 1.2, ease: "power3.out", delay: 0.3 },
-        );
-
-        ScrollTrigger.create({
+      const tl = gsap.timeline({
+        scrollTrigger: {
           trigger: section,
-          start: "top bottom",
-          end: "bottom top",
-          onUpdate: (self: { progress: number }) => {
-            gsap.set(bg, { y: self.progress * 80 - 40 });
-          },
-        });
-      }, section);
+          start: "top 85%",
+          toggleActions: "play none none none",
+        },
+      });
 
-      const handleMouse = (e: MouseEvent) => {
-        if (abort) return;
-        const mod = gsap;
-        const rect = section.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
-        mod.to(bg, {
-          x: x * 20,
-          y: y * 10,
-          rotationX: -y * 4,
-          rotationY: x * 4,
-          duration: 1.2,
-          ease: "power2.out",
-          transformPerspective: 1200,
-        });
-      };
+      tl.fromTo(
+        bg,
+        { rotation: -3, scale: 1.15, filter: "blur(8px)" },
+        {
+          rotation: 0,
+          scale: 1,
+          filter: "blur(0px)",
+          duration: 1.4,
+          ease: "power3.out",
+        },
+      );
 
-      section.addEventListener("mousemove", handleMouse);
-      const mouseLeave = () => {
-        if (abort) return;
-        gsap.to(bg, {
-          x: 0,
-          y: 0,
-          rotationX: 0,
-          rotationY: 0,
-          duration: 1.5,
-          ease: "elastic.out(1, 0.4)",
-        });
-      };
-      section.addEventListener("mouseleave", mouseLeave);
+      tl.fromTo(
+        text,
+        { y: 50, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.9, ease: "power2.out" },
+        "-=0.6",
+      );
+
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top bottom",
+        end: "bottom top",
+        onUpdate: (self) => {
+          gsap.set(bg, { y: self.progress * 300 - 150 });
+        },
+      });
     }
 
     init();
-
-    return () => {
-      abort = true;
-      ctx?.revert();
-    };
+    return () => { abort = true; };
   }, []);
 
   return (
     <section
       ref={sectionRef}
-      className="relative h-[70vh] min-h-[500px] overflow-hidden bg-zinc-900 rounded-2xl mx-6"
+      className="relative h-[75vh] min-h-[520px] overflow-hidden bg-zinc-900 w-full"
       style={{ perspective: "1200px" }}
     >
       <div
         ref={bgRef}
-        className="absolute inset-[-40px] bg-cover bg-center"
-        style={{
-          backgroundImage: "url(/tracking-bg.webp)",
-          willChange: "transform",
-        }}
+        className="absolute inset-[-60px] bg-cover bg-center will-change-transform"
+        style={{ backgroundImage: "url(/tracking-bg.webp)" }}
       />
 
-      <div
-        ref={overlayRef}
-        className="absolute inset-0 bg-gradient-to-t from-zinc-900/80 via-zinc-900/40 to-transparent"
-      />
+      <div className="absolute inset-0 bg-gradient-to-t from-zinc-900/90 via-zinc-900/30 to-zinc-900/10" />
 
       <div className="relative z-10 flex h-full items-center justify-center px-6">
-        <div ref={textRef}>
-          <p className="text-zinc-400 text-sm tracking-widest uppercase text-center mb-3">
+        <div ref={textRef} className="text-center">
+          <p className="text-zinc-500 text-xs tracking-[0.25em] uppercase mb-4 font-mono">
             FleetFlow
           </p>
-          <h2 className="text-white text-4xl md:text-6xl font-bold text-center leading-tight">
+          <h2 className="text-white text-5xl md:text-7xl font-bold leading-[1.1] tracking-tight">
             Seguridad vial
             <br />
             <span className="text-[#e07a1a]">en cada kilómetro</span>
           </h2>
+          <p className="text-zinc-400 mt-6 max-w-md mx-auto text-base">
+            Monitoreo en tiempo real, alertas inteligentes y control total de tu flota.
+          </p>
         </div>
       </div>
     </section>
