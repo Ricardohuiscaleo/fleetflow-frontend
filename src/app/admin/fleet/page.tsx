@@ -30,22 +30,43 @@ export default function FleetPage() {
     if (!token) return;
 
     const API = process.env.NEXT_PUBLIC_API_URL || "/api";
-    let active = true;
+    const WS_BASE = API.replace(/^http/, "ws");
 
-    const poll = async () => {
-      if (!active) return;
-      try {
-        const raw = await fetch(`${API}/fleet`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = await raw.json();
-        if (Array.isArray(data)) setVehicles(data);
-      } catch {}
+    // Initial HTTP fetch for vehicle metadata
+    fetch(`${API}/fleet`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) => r.json())
+      .then((data) => { if (Array.isArray(data)) setVehicles(data); })
+      .catch(() => {});
+
+    // WebSocket for real-time positions
+    let ws: WebSocket | null = null;
+    let reconnectTimer: ReturnType<typeof setTimeout>;
+
+    function connect() {
+      ws = new WebSocket(`${WS_BASE}/ws/live?token=${token}`);
+      ws.onmessage = (e) => {
+        try {
+          const pos = JSON.parse(e.data);
+          if (!pos.vehicle_id) return;
+          setVehicles((prev) =>
+            prev.map((v) =>
+              v.id === pos.vehicle_id
+                ? { ...v, lat: pos.lat, lng: pos.lng, speed: pos.speed || 0, heading: pos.heading || 0 }
+                : v,
+            ),
+          );
+        } catch {}
+      };
+      ws.onclose = () => {
+        reconnectTimer = setTimeout(connect, 3000);
+      };
+    }
+
+    connect();
+    return () => {
+      ws?.close();
+      clearTimeout(reconnectTimer);
     };
-
-    poll();
-    const interval = setInterval(poll, 3000);
-    return () => { active = false; clearInterval(interval); };
   }, []);
 
   const handleVehicleClick = useCallback((v: any) => {

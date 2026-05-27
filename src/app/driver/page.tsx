@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiGet } from "@/lib/api";
-import { MapPin, Navigation, RefreshCw, Truck, Map } from "lucide-react";
+import { MapPin, Navigation, RefreshCw, Truck } from "lucide-react";
 
 export default function DriverHome() {
   const router = useRouter();
@@ -28,44 +28,56 @@ export default function DriverHome() {
   const vid = selectedVehicle ? parseInt(selectedVehicle) : 0;
   const plate = vehicles.find(v => v.id === vid)?.plate || "";
   const API = process.env.NEXT_PUBLIC_API_URL || "/api";
+  const WS_BASE = API.replace(/^http/, "ws");
 
   useEffect(() => {
     if (!vid || !active) return;
     const token = localStorage.getItem("token") || "";
-    setStatus("enviando...");
+    setStatus("conectando...");
 
-    const send = async (pos: GeolocationPosition) => {
-      try {
-        await fetch(`${API}/position`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body: JSON.stringify({
-            vehicle_id: vid,
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            speed: pos.coords.speed || 0,
-            heading: pos.coords.heading || 0,
-          }),
-        });
-      } catch {}
-    };
+    let ws: WebSocket | null = null;
+    let reconnectTimer: ReturnType<typeof setTimeout>;
+    let watchId: number | null = null;
 
-    const watchId = navigator.geolocation.watchPosition(
-      (pos) => {
-        setLastPos({
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-          speed: pos.coords.speed || 0,
-          heading: pos.coords.heading || 0,
-        });
-        send(pos).then(() => setStatus("enviado"));
-      },
-      (err) => setStatus(`error GPS (${err.code})`),
-      { enableHighAccuracy: true, maximumAge: 3000, timeout: 5000 },
-    );
+    function connect() {
+      ws = new WebSocket(`${WS_BASE}/ws/gps?token=${token}`);
+      ws.onopen = () => {
+        setStatus("conectado");
+        watchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            setLastPos({
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude,
+              speed: pos.coords.speed || 0,
+              heading: pos.coords.heading || 0,
+            });
+            ws?.send(JSON.stringify({
+              type: "position",
+              vehicle_id: vid,
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude,
+              speed: pos.coords.speed || 0,
+              heading: pos.coords.heading || 0,
+            }));
+          },
+          () => setStatus("error GPS"),
+          { enableHighAccuracy: true, maximumAge: 3000, timeout: 5000 },
+        );
+      };
+      ws.onclose = () => {
+        setStatus("desconectado");
+        if (reconnectTimer) clearTimeout(reconnectTimer);
+        reconnectTimer = setTimeout(connect, 3000);
+      };
+      ws.onerror = () => ws?.close();
+    }
+
+    connect();
 
     return () => {
-      navigator.geolocation.clearWatch(watchId);
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      ws?.close();
       setStatus("detenido");
     };
   }, [vid, active]);
@@ -94,7 +106,7 @@ export default function DriverHome() {
           <div className="text-center py-6">
             <MapPin className="w-12 h-12 text-dim mx-auto mb-3" />
             <p className="text-muted text-sm mb-2">Compartir ubicación en vivo</p>
-            <p className="text-dim text-xs mb-4">El GPS se enviará cada 3s para tracking en tiempo real</p>
+            <p className="text-dim text-xs mb-4">GPS en tiempo real vía WebSocket</p>
             <button
               onClick={() => vid ? setActive(true) : null}
               disabled={!vid}
@@ -116,7 +128,7 @@ export default function DriverHome() {
                 {plate}
               </span>
               <span className={`text-xs px-2 py-0.5 rounded-full ${
-                status === "enviado" ? "bg-olive/10 text-olive" : status === "enviando..." ? "bg-brass/10 text-brass" : "bg-red-500/10 text-red-500"
+                status === "conectado" ? "bg-olive/10 text-olive" : "bg-brass/10 text-brass"
               }`}>
                 {status}
               </span>
