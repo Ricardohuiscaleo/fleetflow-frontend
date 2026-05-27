@@ -19,11 +19,14 @@ interface MapViewProps {
   vehicles?: VehicleMarker[];
   route?: [number, number][];
   animateMarker?: { lat: number; lng: number } | null;
+  light?: boolean;
+  onMapReady?: (map: any) => void;
 }
 
-const OCHRE = "#e07a1a";
+const OCHRE = "#a37f2d";
 const OLIVE = "#7a9a3a";
-const TILE_URL = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+const DARK_TILES = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+const LIGHT_TILES = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
 const SUBDOMAINS = ["a", "b", "c"];
 const GOOGLE_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "";
 
@@ -67,6 +70,8 @@ export default function MapView({
   vehicles,
   route,
   animateMarker,
+  light = false,
+  onMapReady,
 }: MapViewProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
@@ -119,6 +124,9 @@ export default function MapView({
 
         if (cancelled || !mapRef.current) return;
 
+        const tileUrl = light ? LIGHT_TILES : DARK_TILES;
+        preloadTiles(initialCenter, 12, tileUrl);
+
         delete (L.Icon.Default.prototype as any)._getIconUrl;
 
         const map = L.map(mapRef.current, {
@@ -143,7 +151,7 @@ export default function MapView({
         }
 
         if (!useGoogleMaps) {
-          L.tileLayer(TILE_URL, {
+          L.tileLayer(tileUrl, {
             attribution: "&copy; OSM",
             maxZoom: 18,
             minZoom: 4,
@@ -156,6 +164,7 @@ export default function MapView({
         markersLayerRef.current = L.layerGroup().addTo(map);
         routeLayerRef.current = L.layerGroup().addTo(map);
         mapInstanceRef.current = map;
+        onMapReady?.(map);
         setReady(true);
       } catch (e) {
         // init failed, show fallback
@@ -214,7 +223,7 @@ export default function MapView({
 
       const bounds = L.latLngBounds();
       for (const v of items) {
-        const color = single ? OCHRE : OLIVE;
+        const color = light ? OCHRE : single ? OCHRE : OLIVE;
         const size = single ? 14 : 24;
         const html = single
           ? `<div style="background:${color};width:${size}px;height:${size}px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)"></div>`
@@ -257,7 +266,7 @@ export default function MapView({
 
   return (
     <div className={`relative ${className}`}>
-      <div ref={mapRef} className="w-full h-full rounded-xl" style={{ background: "#2b1f18" }} />
+      <div ref={mapRef} className="w-full h-full" style={{ background: light ? "#f0f0f0" : "#2b1f18" }} />
       {!ready && (
         <div className="absolute inset-0 flex items-center justify-center bg-base/80 rounded-xl">
           <p className="text-muted text-sm">Cargando mapa...</p>
