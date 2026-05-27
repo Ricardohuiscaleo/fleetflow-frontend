@@ -69,6 +69,7 @@ export default function TrackingShowcase() {
         ease: "power3.out",
       });
 
+      if (!cards) return;
       const cardEls = cards.querySelectorAll<HTMLElement>(".gsap-card-showcase");
       cardEls.forEach((card, i) => {
         gsap.from(card, {
