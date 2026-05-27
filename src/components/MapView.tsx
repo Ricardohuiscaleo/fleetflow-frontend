@@ -132,6 +132,7 @@ export default function MapView({
         if (GOOGLE_KEY) {
           try {
             await loadGoogleMaps();
+            // @ts-expect-error - no types
             const GoogleMutant = (await import("leaflet.gridlayer.googlemutant")).default;
             const mutant = new GoogleMutant({ type: "roadmap", maxZoom: 20 });
             map.addLayer(mutant);
