@@ -85,7 +85,8 @@ export default function TrackingShowcase() {
           scrollTrigger: {
             trigger: section,
             start: "top 25%",
-            end: "bottom top",
+            endTrigger: cards.querySelector(".gsap-pod"),
+            end: "top 70%",
             scrub: 0.5,
           },
         },
@@ -94,7 +95,8 @@ export default function TrackingShowcase() {
       ScrollTrigger.create({
         trigger: section,
         start: "top 25%",
-        end: "bottom top",
+        endTrigger: cards.querySelector(".gsap-pod"),
+        end: "top 70%",
         scrub: 0.5,
         onUpdate: (self) => {
           if (!status || !progress) return;
@@ -207,7 +209,7 @@ export default function TrackingShowcase() {
             return (
               <div
                 key={card.title}
-                className="gsap-card-showcase rounded-2xl border border-black/5 bg-white p-8 shadow-sm hover:shadow-lg transition-all duration-300 hover:border-[#a37f2d]/30 hover:-translate-y-1"
+                className={`gsap-card-showcase rounded-2xl border border-black/5 bg-white p-8 shadow-sm hover:shadow-lg transition-all duration-300 hover:border-[#a37f2d]/30 hover:-translate-y-1 ${i === CARDS.length - 1 ? "gsap-pod" : ""}`}
               >
                 <div className="flex items-start gap-5">
                   <div className="w-12 h-12 rounded-xl bg-[#a37f2d]/10 flex items-center justify-center shrink-0 border border-[#a37f2d]/20">
