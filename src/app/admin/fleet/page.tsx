@@ -3,10 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiGet } from "@/lib/api";
 import dynamic from "next/dynamic";
-import { Truck } from "lucide-react";
 import { safeJson } from "@/lib/utils";
 
-const MapView = dynamic(() => import("@/components/MapView"), { ssr: false });
+const FleetMapView = dynamic(() => import("@/components/FleetMapView"), { ssr: false });
 
 interface Vehicle {
   id: number;
@@ -159,12 +158,10 @@ export default function FleetPage() {
     }`;
 
   return (
-    <div className="relative w-full h-[calc(100vh-101px)] overflow-hidden rounded-2xl">
-      <MapView
-        className="absolute inset-0 w-full h-full"
+    <div className="relative w-full overflow-hidden rounded-2xl" style={{ height: "calc(100vh - 93px)" }}>
+      <FleetMapView
         vehicles={markers}
         onVehicleClick={handleVehicleClick}
-        light
         onMapReady={(m) => { mapRef.current = m; }}
       />
 
@@ -280,12 +277,12 @@ export default function FleetPage() {
             </svg>
           </button>
           <div className="bg-white rounded-xl shadow-lg flex flex-col overflow-hidden">
-            <button onClick={() => mapRef.current?.zoomIn()} className="w-10 h-10 flex items-center justify-center hover:bg-gray-50 text-gray-700 border-b border-gray-100 transition-colors">
+            <button onClick={() => mapRef.current?.setZoom(mapRef.current.getZoom() + 1)} className="w-10 h-10 flex items-center justify-center hover:bg-gray-50 text-gray-700 border-b border-gray-100 transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
               </svg>
             </button>
-            <button onClick={() => mapRef.current?.zoomOut()} className="w-10 h-10 flex items-center justify-center hover:bg-gray-50 text-gray-700 transition-colors">
+            <button onClick={() => mapRef.current?.setZoom(mapRef.current.getZoom() - 1)} className="w-10 h-10 flex items-center justify-center hover:bg-gray-50 text-gray-700 transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 12h-15" />
               </svg>
