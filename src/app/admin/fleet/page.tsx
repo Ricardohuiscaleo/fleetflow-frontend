@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { apiGet } from "@/lib/api";
 import dynamic from "next/dynamic";
 import { Truck } from "lucide-react";
+import { safeJson } from "@/lib/utils";
 
 const MapView = dynamic(() => import("@/components/MapView"), { ssr: false });
 
@@ -17,59 +18,111 @@ interface Vehicle {
   speed: number;
   heading: number;
   active: boolean;
+  traccar_device_id: number | null;
+}
+
+interface TraccarPos {
+  id: number;
+  deviceId: number;
+  latitude: number;
+  longitude: number;
+  speed: number;
+  course: number;
+  fixTime: string;
+}
+
+interface TraccarDevice {
+  id: number;
+  name: string;
+  uniqueId: string;
 }
 
 export default function FleetPage() {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [selected, setSelected] = useState<Vehicle | null>(null);
-  const wsRef = useRef<WebSocket | null>(null);
 
+  // fetch vehicle list once
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) return;
-
     apiGet("/fleet", token).then((data) => {
       if (Array.isArray(data)) setVehicles(data);
     });
   }, []);
 
+  // poll Traccar positions every 3s, merge by traccar_device_id
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) return;
 
-    const WS = process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:8080";
-    const ws = new WebSocket(`${WS}/ws/live?token=${token}`);
-    wsRef.current = ws;
+    let active = true;
+    let deviceMap: Record<number, string> = {};
 
-    ws.onmessage = (e) => {
+    // also fetch devices to get name mapping
+    const loadDevices = async () => {
       try {
-        const upd = JSON.parse(e.data);
-        if (!upd.vehicle_id) return;
+        const raw = await fetch("/api/traccar/devices", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const devices: TraccarDevice[] = await safeJson(raw);
+        if (Array.isArray(devices)) {
+          const map: Record<number, string> = {};
+          for (const d of devices) map[d.id] = d.name;
+          deviceMap = map;
+        }
+      } catch {}
+    };
+
+    const poll = async () => {
+      if (!active) return;
+      try {
+        const raw = await fetch("/api/traccar/positions", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const positions: TraccarPos[] = await safeJson(raw);
+        if (!Array.isArray(positions) || positions.length === 0) return;
+
+        // build map deviceId → latest position
+        const posMap: Record<number, TraccarPos> = {};
+        for (const p of positions) {
+          const existing = posMap[p.deviceId];
+          if (!existing || p.fixTime > existing.fixTime) {
+            posMap[p.deviceId] = p;
+          }
+        }
+
         setVehicles((prev) => {
-          const idx = prev.findIndex((v) => v.id === upd.vehicle_id);
-          if (idx === -1) return prev;
-          const next = [...prev];
-          next[idx] = {
-            ...next[idx],
-            lat: upd.lat,
-            lng: upd.lng,
-            speed: upd.speed,
-            heading: upd.heading || 0,
-          };
-          return next;
+          return prev.map((v) => {
+            if (!v.traccar_device_id) return v;
+            const pos = posMap[v.traccar_device_id];
+            if (!pos) return v;
+            return {
+              ...v,
+              lat: pos.latitude,
+              lng: pos.longitude,
+              speed: pos.speed || 0,
+              heading: pos.course || 0,
+            };
+          });
         });
       } catch {}
     };
 
-    ws.onclose = () => {
-      setTimeout(() => {
-        if (wsRef.current?.readyState === WebSocket.CLOSED) {
-          wsRef.current = null;
-        }
-      }, 5000);
-    };
+    // initial load
+    loadDevices();
+    poll();
 
-    return () => ws.close();
+    const interval = setInterval(() => {
+      poll();
+    }, 3000);
+
+    const deviceInterval = setInterval(loadDevices, 30000);
+
+    return () => {
+      active = false;
+      clearInterval(interval);
+      clearInterval(deviceInterval);
+    };
   }, []);
 
   const handleVehicleClick = useCallback((v: any) => {
@@ -89,6 +142,7 @@ export default function FleetPage() {
     }));
 
   const totalActive = vehicles.filter((v) => v.active).length;
+  const moving = vehicles.filter((v) => v.speed > 0).length;
 
   return (
     <div className="h-[calc(100vh-80px)] flex flex-col">
@@ -100,7 +154,7 @@ export default function FleetPage() {
         <div className="flex gap-4 text-sm text-muted">
           <span>Total: <strong className="text-text">{vehicles.length}</strong></span>
           <span>Activos: <strong className="text-olive">{totalActive}</strong></span>
-          <span>En movimiento: <strong className="text-sky">{vehicles.filter(v => v.speed > 0).length}</strong></span>
+          <span>En movimiento: <strong className="text-sky">{moving}</strong></span>
         </div>
       </div>
 
