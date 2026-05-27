@@ -23,6 +23,40 @@ interface MapViewProps {
 
 const OCHRE = "#e07a1a";
 const OLIVE = "#7a9a3a";
+const TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+const SUBDOMAINS = ["a", "b", "c"];
+
+function preloadTiles(
+  center: [number, number],
+  zoom: number,
+  tilesUrl: string,
+) {
+  const earthRadius = 6378137;
+  const tileSize = 256;
+  const lon = (center[1] + 180) / 360;
+  const latRad = (center[0] * Math.PI) / 180;
+  const lat = (1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2;
+  const cntX = Math.floor(lon * Math.pow(2, zoom));
+  const cntY = Math.floor(lat * Math.pow(2, zoom));
+  const range = 2;
+
+  for (const z of [zoom - 1, zoom, zoom + 1]) {
+    if (z < 2 || z > 18) continue;
+    const scale = Math.pow(2, z - zoom);
+    const zCntX = Math.floor(cntX * scale);
+    const zCntY = Math.floor(cntY * scale);
+    const r = Math.ceil(range * scale) + 1;
+    for (let dx = -r; dx <= r; dx++) {
+      for (let dy = -r; dy <= r; dy++) {
+        const x = (((zCntX + dx) % Math.pow(2, z)) + Math.pow(2, z)) % Math.pow(2, z);
+        const y = (((zCntY + dy) % Math.pow(2, z)) + Math.pow(2, z)) % Math.pow(2, z);
+        const sub = SUBDOMAINS[Math.abs(x + y) % SUBDOMAINS.length];
+        const img = new Image();
+        img.src = tilesUrl.replace("{s}", sub).replace("{z}", String(z)).replace("{x}", String(x)).replace("{y}", String(y));
+      }
+    }
+  }
+}
 
 export default function MapView({
   initialCenter = [-33.456, -70.65],
@@ -39,12 +73,13 @@ export default function MapView({
   const routeLayerRef = useRef<any>(null);
   const animMarkerRef = useRef<any>(null);
   const [ready, setReady] = useState(false);
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined" || mapInstanceRef.current) return;
 
     let cancelled = false;
+    let preloadTimer: ReturnType<typeof setTimeout>;
+
     async function init() {
       const L = await import("leaflet");
       await import("leaflet/dist/leaflet.css");
@@ -60,27 +95,27 @@ export default function MapView({
         attributionControl: false,
       });
 
-      const tiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      L.tileLayer(TILE_URL, {
         attribution: "&copy; <a href='https://www.openstreetmap.org/copyright'>OSM</a>",
         maxZoom: 18,
         minZoom: 4,
         detectRetina: false,
         updateWhenZooming: false,
         keepBuffer: 4,
-        tileCache: 100,
       }).addTo(map);
-
-      tiles.on("loading", () => setLoading(true));
-      tiles.on("load", () => setLoading(false));
 
       markersLayerRef.current = L.layerGroup().addTo(map);
       routeLayerRef.current = L.layerGroup().addTo(map);
       mapInstanceRef.current = map;
       setReady(true);
+
+      preloadTimer = setTimeout(() => {
+        preloadTiles(initialCenter, 12, TILE_URL);
+      }, 500);
     }
 
     init();
-    return () => { cancelled = true; };
+    return () => { cancelled = true; clearTimeout(preloadTimer); };
   }, []);
 
   useEffect(() => {
@@ -174,11 +209,6 @@ export default function MapView({
   return (
     <div className={`relative ${className}`}>
       <div ref={mapRef} className="w-full h-full rounded-xl" style={{ background: "#2b1f18" }} />
-      {loading && (
-        <div className="absolute top-3 right-3 z-[1000]">
-          <div className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-        </div>
-      )}
       {!ready && (
         <div className="absolute inset-0 flex items-center justify-center bg-base/80 rounded-xl">
           <p className="text-muted text-sm">Cargando mapa...</p>
