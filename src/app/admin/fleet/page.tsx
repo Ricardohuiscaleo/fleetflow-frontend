@@ -1,9 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { apiGet } from "@/lib/api";
 import dynamic from "next/dynamic";
-import { safeJson } from "@/lib/utils";
 
 const FleetMapView = dynamic(() => import("@/components/FleetMapView"), { ssr: false });
 
@@ -17,24 +15,6 @@ interface Vehicle {
   speed: number;
   heading: number;
   active: boolean;
-  traccar_device_id: number | null;
-  driver_name?: string;
-}
-
-interface TraccarPos {
-  id: number;
-  deviceId: number;
-  latitude: number;
-  longitude: number;
-  speed: number;
-  course: number;
-  fixTime: string;
-}
-
-interface TraccarDevice {
-  id: number;
-  name: string;
-  uniqueId: string;
 }
 
 const STOPPED_THRESHOLD = 1;
@@ -48,77 +28,24 @@ export default function FleetPage() {
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) return;
-    apiGet("/fleet", token).then((data) => {
-      if (Array.isArray(data)) setVehicles(data);
-    });
-  }, []);
-
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) return;
-
-    let active = true;
-    let deviceMap: Record<number, string> = {};
 
     const API = process.env.NEXT_PUBLIC_API_URL || "/api";
-    const loadDevices = async () => {
-      try {
-        const raw = await fetch(`${API}/traccar/devices`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const devices: TraccarDevice[] = await safeJson(raw);
-        if (Array.isArray(devices)) {
-          const map: Record<number, string> = {};
-          for (const d of devices) map[d.id] = d.name;
-          deviceMap = map;
-        }
-      } catch {}
-    };
+    let active = true;
 
     const poll = async () => {
       if (!active) return;
       try {
-        const raw = await fetch(`${API}/traccar/positions`, {
+        const raw = await fetch(`${API}/fleet`, {
           headers: { Authorization: `Bearer ${token}` },
         });
-        const positions: TraccarPos[] = await safeJson(raw);
-        if (!Array.isArray(positions) || positions.length === 0) return;
-
-        const posMap: Record<number, TraccarPos> = {};
-        for (const p of positions) {
-          const existing = posMap[p.deviceId];
-          if (!existing || p.fixTime > existing.fixTime) {
-            posMap[p.deviceId] = p;
-          }
-        }
-
-        setVehicles((prev) => {
-          return prev.map((v) => {
-            if (!v.traccar_device_id) return v;
-            const pos = posMap[v.traccar_device_id];
-            if (!pos) return v;
-            return {
-              ...v,
-              lat: pos.latitude,
-              lng: pos.longitude,
-              speed: pos.speed || 0,
-              heading: pos.course || 0,
-            };
-          });
-        });
+        const data = await raw.json();
+        if (Array.isArray(data)) setVehicles(data);
       } catch {}
     };
 
-    loadDevices();
     poll();
     const interval = setInterval(poll, 3000);
-    const deviceInterval = setInterval(loadDevices, 30000);
-
-    return () => {
-      active = false;
-      clearInterval(interval);
-      clearInterval(deviceInterval);
-    };
+    return () => { active = false; clearInterval(interval); };
   }, []);
 
   const handleVehicleClick = useCallback((v: any) => {
@@ -253,14 +180,6 @@ export default function FleetPage() {
                     </svg>
                     <span className="truncate">{v.lat.toFixed(4)}, {v.lng.toFixed(4)}</span>
                   </div>
-                  {v.driver_name && (
-                    <div className="flex items-center gap-2 text-xs text-gray-500 mt-2">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                      </svg>
-                      <span>Cond: {v.driver_name}</span>
-                    </div>
-                  )}
                 </div>
               );
             })}

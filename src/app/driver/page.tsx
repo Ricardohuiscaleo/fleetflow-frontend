@@ -3,25 +3,22 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiGet } from "@/lib/api";
-import { createGpsSender } from "@/lib/ws-gps";
-import { MapPin, Navigation, RefreshCw, Truck } from "lucide-react";
+import { MapPin, Navigation, RefreshCw, Truck, Map } from "lucide-react";
 
 export default function DriverHome() {
   const router = useRouter();
   const [user, setUser] = useState<any>(null);
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [selectedVehicle, setSelectedVehicle] = useState<string>("");
-  const [gpsStatus, setGpsStatus] = useState("iniciando...");
+  const [status, setStatus] = useState("iniciando...");
   const [lastPos, setLastPos] = useState<{ lat: number; lng: number; speed: number; heading: number } | null>(null);
   const [active, setActive] = useState(false);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) { router.push("/login"); return; }
-
     const role = localStorage.getItem("role");
     if (role !== "driver") { router.push("/login"); return; }
-
     apiGet("/me", token).then((data) => {
       setUser(data);
       if (Array.isArray(data?.vehicles)) setVehicles(data.vehicles);
@@ -29,33 +26,49 @@ export default function DriverHome() {
   }, [router]);
 
   const vid = selectedVehicle ? parseInt(selectedVehicle) : 0;
+  const plate = vehicles.find(v => v.id === vid)?.plate || "";
+  const API = process.env.NEXT_PUBLIC_API_URL || "/api";
 
   useEffect(() => {
     if (!vid || !active) return;
     const token = localStorage.getItem("token") || "";
-    const stop = createGpsSender(vid, token, (status) => {
-      setGpsStatus(status);
-    });
+    setStatus("enviando...");
 
-    const interval = setInterval(() => {
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          (pos) => setLastPos({
+    const send = async (pos: GeolocationPosition) => {
+      try {
+        await fetch(`${API}/position`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({
+            vehicle_id: vid,
             lat: pos.coords.latitude,
             lng: pos.coords.longitude,
             speed: pos.coords.speed || 0,
             heading: pos.coords.heading || 0,
           }),
-          () => {},
-          { enableHighAccuracy: true, timeout: 5000 },
-        );
-      }
-    }, 5000);
+        });
+      } catch {}
+    };
 
-    return () => { stop(); clearInterval(interval); };
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        setLastPos({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          speed: pos.coords.speed || 0,
+          heading: pos.coords.heading || 0,
+        });
+        send(pos).then(() => setStatus("enviado"));
+      },
+      (err) => setStatus(`error GPS (${err.code})`),
+      { enableHighAccuracy: true, maximumAge: 3000, timeout: 5000 },
+    );
+
+    return () => {
+      navigator.geolocation.clearWatch(watchId);
+      setStatus("detenido");
+    };
   }, [vid, active]);
-
-  const plate = vehicles.find(v => v.id === vid)?.plate || "";
 
   return (
     <div className="space-y-6 max-w-lg mx-auto">
@@ -81,7 +94,7 @@ export default function DriverHome() {
           <div className="text-center py-6">
             <MapPin className="w-12 h-12 text-dim mx-auto mb-3" />
             <p className="text-muted text-sm mb-2">Compartir ubicación en vivo</p>
-            <p className="text-dim text-xs mb-4">El GPS se enviará cada 5s para tracking en tiempo real</p>
+            <p className="text-dim text-xs mb-4">El GPS se enviará cada 3s para tracking en tiempo real</p>
             <button
               onClick={() => vid ? setActive(true) : null}
               disabled={!vid}
@@ -103,9 +116,9 @@ export default function DriverHome() {
                 {plate}
               </span>
               <span className={`text-xs px-2 py-0.5 rounded-full ${
-                gpsStatus === "conectado" ? "bg-olive/10 text-olive" : "bg-brass/10 text-brass"
+                status === "enviado" ? "bg-olive/10 text-olive" : status === "enviando..." ? "bg-brass/10 text-brass" : "bg-red-500/10 text-red-500"
               }`}>
-                {gpsStatus}
+                {status}
               </span>
             </div>
 
