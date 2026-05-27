@@ -106,7 +106,7 @@ export default function FleetPage() {
     }`;
 
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl" style={{ height: "calc(100vh - 93px)" }}>
+    <div className="relative w-full h-full overflow-hidden rounded-2xl">
       <FleetMapView
         vehicles={markers}
         onVehicleClick={handleVehicleClick}
