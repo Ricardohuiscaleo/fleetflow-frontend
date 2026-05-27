@@ -85,7 +85,7 @@ export default function TrackingShowcase() {
           scrollTrigger: {
             trigger: section,
             start: "top 25%",
-            endTrigger: cards.querySelector(".gsap-pod"),
+            endTrigger: cards?.querySelector(".gsap-pod"),
             end: "top 70%",
             scrub: 0.5,
           },
@@ -95,7 +95,7 @@ export default function TrackingShowcase() {
       ScrollTrigger.create({
         trigger: section,
         start: "top 25%",
-        endTrigger: cards.querySelector(".gsap-pod"),
+        endTrigger: cards?.querySelector(".gsap-pod"),
         end: "top 70%",
         scrub: 0.5,
         onUpdate: (self) => {
