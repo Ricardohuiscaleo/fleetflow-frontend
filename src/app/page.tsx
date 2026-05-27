@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import { Truck } from "lucide-react";
 import TrackingShowcase from "@/components/TrackingShowcase";
+import { useState } from "react";
 
 export default function Home() {
+  const [trackCode, setTrackCode] = useState("");
   return (
     <div className="min-h-screen" style={{ backgroundColor: "#f5f4ef" }}>
       <header className="flex items-center justify-between px-6 py-4 border-b border-black/5 sticky top-0 z-50 backdrop-blur-md" style={{ backgroundColor: "#f5f4ef" }}>
@@ -45,10 +49,13 @@ export default function Home() {
           <input
             id="tracking-input"
             placeholder="Ingresa tu código de seguimiento..."
+            value={trackCode}
+            onChange={(e) => setTrackCode(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && trackCode.trim() && (window.location.href = `/track/${encodeURIComponent(trackCode.trim())}`)}
             className="flex-1 px-5 py-3 rounded-xl bg-white border border-gray-200 text-gray-900 placeholder-zinc-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#a37f2d] transition-all"
           />
           <Link
-            href="/track/demo"
+            href={`/track/${trackCode.trim() || "demo"}`}
             className="px-8 py-3 rounded-xl text-white font-semibold text-sm active:scale-[0.97] transition-all hover:-translate-y-0.5"
             style={{ backgroundColor: "#a37f2d", boxShadow: "0 4px 14px 0 rgba(163, 127, 45, 0.2)" }}
           >

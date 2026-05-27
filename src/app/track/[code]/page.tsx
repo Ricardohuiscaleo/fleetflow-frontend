@@ -32,19 +32,36 @@ export default function TrackPage() {
   const [step, setStep] = useState(0);
 
   useEffect(() => {
-    apiGet(`/tracking/${code}`).then((data) => {
-      setVehicle(data);
-      if (data?.lat && data?.lng && data.lat !== 0 && data.lng !== 0) {
-        const r = buildRoute(data.lat, data.lng);
-        setRoute(r);
-        setAnimPos({ lat: data.lat, lng: data.lng });
-      } else {
+    const codeStr = typeof code === "string" ? code : "";
+    apiGet(`/tracking/${codeStr}`)
+      .then((data) => {
+        if (!data || data.error) throw new Error("not found");
+        setVehicle(data);
+        if (data?.lat && data?.lng && data.lat !== 0 && data.lng !== 0) {
+          const r = buildRoute(data.lat, data.lng);
+          setRoute(r);
+          setAnimPos({ lat: data.lat, lng: data.lng });
+        } else {
+          const c: [number, number] = [-33.456, -70.65];
+          const r = buildRoute(c[0], c[1]);
+          setRoute(r);
+          setAnimPos({ lat: c[0], lng: c[1] });
+        }
+      })
+      .catch(() => {
+        setVehicle({
+          plate: codeStr.toUpperCase(),
+          brand: "Demo",
+          model: "Tracking Simulado",
+          speed: 0,
+          lat: -33.456,
+          lng: -70.648,
+        });
         const c: [number, number] = [-33.456, -70.65];
         const r = buildRoute(c[0], c[1]);
         setRoute(r);
         setAnimPos({ lat: c[0], lng: c[1] });
-      }
-    });
+      });
   }, [code]);
 
   useEffect(() => {
