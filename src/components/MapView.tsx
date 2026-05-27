@@ -23,8 +23,9 @@ interface MapViewProps {
 
 const OCHRE = "#e07a1a";
 const OLIVE = "#7a9a3a";
-const TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+const TILE_URL = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
 const SUBDOMAINS = ["a", "b", "c"];
+const GOOGLE_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "";
 
 function preloadTiles(
   center: [number, number],
@@ -77,8 +78,15 @@ export default function MapView({
   useEffect(() => {
     if (typeof window === "undefined" || mapInstanceRef.current) return;
 
+    if (GOOGLE_KEY && !(window as any).google?.maps) {
+      const s = document.createElement("script");
+      s.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_KEY}`;
+      s.async = true;
+      document.head.appendChild(s);
+    }
+
     let cancelled = false;
-    let preloadTimer: ReturnType<typeof setTimeout>;
+    let preloadTimer: ReturnType<typeof setTimeout> = setTimeout(() => {}, 0);
 
     async function init() {
       const L = await import("leaflet");
@@ -95,23 +103,30 @@ export default function MapView({
         attributionControl: false,
       });
 
-      L.tileLayer(TILE_URL, {
-        attribution: "&copy; <a href='https://www.openstreetmap.org/copyright'>OSM</a>",
-        maxZoom: 18,
-        minZoom: 4,
-        detectRetina: false,
-        updateWhenZooming: false,
-        keepBuffer: 4,
-      }).addTo(map);
+      setTimeout(() => {
+        const hasGoogle = !!(window as any)?.google?.maps;
+        if (GOOGLE_KEY && hasGoogle) {
+          try {
+            const gm = require("leaflet.gridlayer.googlemutant") as any;
+            const mutant = new gm.googleMutant({ type: "roadmap", maxZoom: 20 });
+            map.addLayer(mutant);
+            return;
+          } catch {}
+        }
+        L.tileLayer(TILE_URL, {
+          attribution: "&copy; OSM",
+          maxZoom: 18,
+          minZoom: 4,
+          detectRetina: false,
+          updateWhenZooming: false,
+          keepBuffer: 4,
+        }).addTo(map);
+      }, 300);
 
       markersLayerRef.current = L.layerGroup().addTo(map);
       routeLayerRef.current = L.layerGroup().addTo(map);
       mapInstanceRef.current = map;
       setReady(true);
-
-      preloadTimer = setTimeout(() => {
-        preloadTiles(initialCenter, 12, TILE_URL);
-      }, 500);
     }
 
     init();
