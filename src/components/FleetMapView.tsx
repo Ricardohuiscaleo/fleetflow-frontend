@@ -59,7 +59,7 @@ export default function FleetMapView({
 
   const createMarker = useCallback(
     (v: VehicleMarker, map: any) => {
-      const marker = new google.maps.Marker({
+      const marker = new (window as any).google.maps.Marker({
         position: { lat: v.lat, lng: v.lng },
         map,
         title: `${v.plate} - ${v.speed.toFixed(1)} km/h`,
@@ -70,7 +70,7 @@ export default function FleetMapView({
           fontWeight: "700",
         },
         icon: {
-          path: google.maps.SymbolPath.CIRCLE,
+          path: (window as any).google.maps.SymbolPath.CIRCLE,
           scale: 12,
           fillColor: "#a37f2d",
           fillOpacity: 1,
@@ -93,7 +93,7 @@ export default function FleetMapView({
     loadGoogleMaps()
       .then(() => {
         if (cancelled || !containerRef.current) return;
-        const map = new google.maps.Map(containerRef.current, {
+        const map = new (window as any).google.maps.Map(containerRef.current, {
           center: { lat: initialCenter[0], lng: initialCenter[1] },
           zoom: 12,
           disableDefaultUI: false,
@@ -122,7 +122,7 @@ export default function FleetMapView({
 
     if (vehicles.length === 0) return;
 
-    const bounds = new google.maps.LatLngBounds();
+    const bounds = new (window as any).google.maps.LatLngBounds();
     for (const v of vehicles) {
       if (!v.lat || !v.lng) continue;
       const marker = createMarker(v, map);
