@@ -97,6 +97,7 @@ export default function TrackingShowcase() {
         end: "bottom top",
         scrub: 0.5,
         onUpdate: (self) => {
+          if (!status || !progress) return;
           if (self.progress >= 0.99) {
             status.textContent = "ENTREGADO";
             status.className = "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-[10px] font-bold px-2 py-1 rounded";
