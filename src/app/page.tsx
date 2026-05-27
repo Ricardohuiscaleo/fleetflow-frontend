@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MapPin, ClipboardCheck, Fuel, Wrench, Package, BarChart3, Truck } from "lucide-react";
+import HeroParallax from "@/components/HeroParallax";
 
 const features = [
   { icon: MapPin, title: "Tracking GPS", desc: "Seguimiento en vivo en mapa interactivo con historial de rutas" },
@@ -57,6 +58,10 @@ export default function Home() {
           </Link>
         </div>
       </section>
+
+      <div className="mb-16">
+        <HeroParallax />
+      </div>
 
       <section className="max-w-5xl mx-auto px-6 py-16 grid md:grid-cols-3 gap-6">
         {features.map((f) => {
